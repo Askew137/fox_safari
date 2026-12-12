@@ -1,0 +1,5 @@
+# The repo is a Firefox CSS theme; the installer and helper scripts are
+# only tooling, so keep them out of GitHub's language statistics.
+install.py linguist-vendored
+install.sh linguist-vendored
+tools/* linguist-vendored
