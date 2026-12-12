@@ -1,14 +1,14 @@
 /* ==========================================================================
-   Firefox → vzhled Safari (macOS)
-   Pořadí shora: navigace + adresa → záložky → karty (přes celou šířku).
-   Pozadí lišt je jednou předpočítaný rozostřený pruh z tapety (window-blur.jpg),
-   takže se za běhu nic nerozostřuje. Žádné backdrop-filter ani animace.
-   Obrázek znovu vyrobíš skriptem tools/make-window-blur.sh.
+   Firefox → Safari-like look (macOS)
+   Order from the top: navigation + address → bookmarks → tabs (full width).
+   The toolbar background is a blurred image of the wallpaper, pre-rendered once (window-blur.jpg),
+   so nothing is blurred at runtime. No backdrop-filter, no animations.
+   Rebuild the image with tools/make-window-blur.sh.
    ========================================================================== */
 @-moz-document url(chrome://browser/content/browser.xhtml) {
 
   :root {
-    --sf-radius: 999px;   /* úplná kapsle (válec) */
+    --sf-radius: 999px;   /* full pill shape */
     --sf-url-max: 960px;
     --sf-fill: color-mix(in srgb, currentColor 10%, transparent);
     --sf-fill-hover: color-mix(in srgb, currentColor 17%, transparent);
@@ -16,19 +16,19 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif !important;
   }
 
-  /* ---- pořadí lišt: adresa → záložky → karty ---- */
+  /* ---- toolbar order: address → bookmarks → tabs ---- */
   #nav-bar              { order: 1 !important; }
   #PersonalToolbar      { order: 2 !important; }
   #TabsToolbar          { order: 3 !important; }
   #notifications-toolbar { order: 4 !important; }
 
-  /* ---- barva rozhraní ----
-     Mimo úvodní stránku je rozhraní jednobarevné a sleduje tmavost stránky (od světle šedé po černou):
-     barvu stránky dodává rozšíření Adaptive Tab Bar Colour (--lwt-accent-color), tady se jen převede na šedou.
-     Na úvodní stránce (nový panel) je pod barvou jemně rozostřená tapeta (--sf-tint = krytí barvou). */
+  /* ---- interface colour ----
+     Outside the new tab page the interface is a single colour that follows the page's darkness (light grey to black):
+     the page colour comes from the Adaptive Tab Bar Colour add-on (--lwt-accent-color); here it is only converted to grey.
+     On the new tab page a softly blurred wallpaper sits under the colour (--sf-tint = how much the colour covers it). */
   :root {
     --sf-tint: 66%;
-    --sf-gray: 0.92;   /* 1 = přesně barva stránky, méně = o něco tmavší (světlá stránka → světle šedá, ne bílá) */
+    --sf-gray: 0.92;   /* 1 = exactly the page colour, less = a bit darker (light page → light grey, not white) */
     --sf-src: var(--toolbar-bgcolor, var(--lwt-accent-color, light-dark(#f9f9fb, #2b2a33)));
     --sf-bg: rgb(from var(--sf-src) calc((r + g + b) / 3 * var(--sf-gray)) calc((r + g + b) / 3 * var(--sf-gray)) calc((r + g + b) / 3 * var(--sf-gray)));
   }
@@ -40,8 +40,8 @@
     background-size: 100% 100%, cover !important;
   }
   #navigator-toolbox { border-bottom: 1px solid var(--sf-line) !important; }
-  /* úvodní stránka: jedno rozostřené pozadí přes celé okno (window-blur.jpg), lišty nahoře i postranní panel ho jen odkrývají,
-     takže na sebe plynule navazují; background-attachment: fixed = obrázek je přilepený k oknu, ne k prvku */
+  /* new tab page: one blurred background over the whole window (window-blur.jpg); the toolbars at the top and the sidebar only reveal it,
+     so they join seamlessly; background-attachment: fixed = the image is attached to the window, not to the element */
   :root:has(.tabbrowser-tab[selected]:is([label="New Tab"], [label="Firefox Home"])) :is(#navigator-toolbox, #sidebar-container) {
     background-image: linear-gradient(var(--sf-tint-color), var(--sf-tint-color)), url("window-blur.jpg") !important;
     background-position: 0 0, 0 0 !important;
@@ -55,14 +55,14 @@
     box-shadow: none !important;
   }
 
-  /* ---- první řádek: místo pro semafor okna vlevo, adresa uprostřed ---- */
+  /* ---- first row: room for the window buttons on the left, address in the middle ---- */
   #nav-bar {
     position: relative !important;
-    min-height: calc(var(--urlbar-height) + 10px) !important;   /* pole adresy + 5 px nahoře i dole */
+    min-height: calc(var(--urlbar-height) + 10px) !important;   /* URL bar + 5 px above and below */
     padding-block: 0 !important;
   }
-  /* semafor okna: prvek s tlačítky je ve Firefoxu v řádku karet, přesouvám ho do levého horního rohu (do řádku s adresou);
-     display: none by ho schoval celý, včetně tlačítek */
+  /* window buttons (traffic lights): Firefox puts them in the tab row; they are moved to the top-left corner (into the address row);
+     display: none would hide the whole element, buttons included */
   #navigator-toolbox { position: relative !important; }
   #TabsToolbar { position: static !important; }
   #TabsToolbar .titlebar-buttonbox-container {
@@ -70,21 +70,21 @@
     top: 0 !important;
     left: 0 !important;
     width: 78px !important;
-    height: calc(var(--urlbar-height) + 10px) !important;   /* stejně vysoký jako řádek s adresou */
+    height: calc(var(--urlbar-height) + 10px) !important;   /* same height as the address row */
     margin: 0 !important;
     padding: 0 !important;
     z-index: 3 !important;
     align-items: center !important;
   }
-  :root:not([inFullscreen]) #nav-bar { padding-inline-start: 82px !important; }   /* místo pro semafor, tlačítko panelu hned za ním */
-  /* pružné mezery kolem adresy: levou zrušit, pravá odsune tlačítka k pravému okraji */
+  :root:not([inFullscreen]) #nav-bar { padding-inline-start: 82px !important; }   /* room for the window buttons, the sidebar button right after them */
+  /* flexible spacers around the address: remove the left one, the right one pushes the buttons to the right edge */
   #customizableui-special-spring1, #vertical-spacer { display: none !important; }
   #customizableui-special-spring2 { flex: 1 1 auto !important; max-width: none !important; }
 
-  /* adresní řádek: přesně uprostřed okna, široký, nezávislý na tlačítkách po stranách */
+  /* address bar: exactly in the middle of the window, wide, independent of the buttons at the sides */
   #urlbar-container {
     position: absolute !important;
-    inset-inline: 0 !important;       /* vystředění automatickými okraji, ne posunem: posun rozbíjí polohu rozbalovací nabídky */
+    inset-inline: 0 !important;       /* centred with auto margins, not with a shift: a shift breaks the position of the dropdown */
     top: 5px !important;
     margin: 0 auto !important;
     padding: 0 !important;
@@ -108,7 +108,7 @@
   #urlbar:not([focused]) #urlbar-input { text-align: center !important; }
   #urlbar-input { font-size: 13px !important; }
 
-  /* ---- druhý řádek: záložky, vystředěné, jen ikony ---- */
+  /* ---- second row: bookmarks, centred, icons only ---- */
   #PersonalToolbar { min-height: 30px !important; padding-block: 1px !important; }
   #import-button, #PersonalToolbarEmptyDescription { display: none !important; }
   #personal-bookmarks, #PlacesToolbar { flex: 1 1 0 !important; min-width: 0 !important; }
@@ -125,17 +125,17 @@
   #PlacesToolbarItems > .bookmark-item:hover { background: var(--sf-fill-hover) !important; }
   #PlacesToolbarItems > .bookmark-item[container] > .toolbarbutton-text { font-size: 12px !important; font-weight: 500 !important; }
 
-  /* ---- třetí řádek: karty přes celou šířku, rovnoměrně rozdělené ---- */
-  #TabsToolbar { padding: 0 8px !important; min-height: calc(var(--urlbar-height) + 8px) !important; }   /* karta + 3 px nahoře + 5 px dole (5 px = odstup pod polem adresy) */
+  /* ---- third row: tabs across the full width, evenly distributed ---- */
+  #TabsToolbar { padding: 0 8px !important; min-height: calc(var(--urlbar-height) + 8px) !important; }   /* tab + 3 px above + 5 px below (5 px = gap under the URL bar) */
   :root { --tab-min-height: var(--urlbar-height); }
-  /* karta má vždy stejnou výšku jako pole adresy (--urlbar-height, ve Firefoxu podle velikosti okna 28–32 px); výška a okraje jsou přímo na kartě */
+  /* a tab is always as tall as the URL bar (--urlbar-height, 28–32 px depending on the window size in Firefox); height and margins are set on the tab itself */
   #tabbrowser-tabs, #tabbrowser-arrowscrollbox { min-height: 0 !important; height: calc(var(--urlbar-height) + 8px) !important; }
   .tabbrowser-tab { min-height: 0 !important; height: var(--urlbar-height) !important; margin-block: 3px 5px !important; }
   .tabbrowser-tab > .tab-stack { min-height: 0 !important; height: 100% !important; margin: 0 !important; }
-  .titlebar-spacer, #customizableui-special-spring3 { display: none !important; }   /* mezery před/za kartami */
+  .titlebar-spacer, #customizableui-special-spring3 { display: none !important; }   /* gaps before/after the tabs */
   #tabbrowser-tabs { flex: 1 1 0 !important; }
-  /* Zavírání karty: Firefox čeká na přechod max-width (karta bez [fadein] se smršťuje na 0.1px). Proto pravidla jen pro [fadein]
-     a max-width jako konkrétní délka (z none se přechod nespustí a karta se zavře až po 3 s). */
+  /* Closing a tab: Firefox waits for the max-width transition (a tab without [fadein] shrinks to 0.1px). Hence rules only for [fadein]
+     and max-width as a concrete length (from none the transition never starts and the tab closes only after 3 s). */
   .tabbrowser-tab[fadein]:not([pinned]) {
     flex: 1 1 0 !important;
     max-width: 100vw !important;
@@ -145,18 +145,18 @@
   .tabbrowser-tab > .tab-stack > .tab-background::before,
   .tabbrowser-tab > .tab-stack > .tab-background::after { display: none !important; }
   .tab-background {
-    border-radius: 999px !important;   /* vždy úplná kapsle (válec), ať je karta vysoká jakkoli */
+    border-radius: 999px !important;   /* always a full pill, whatever the tab height */
     border: none !important;
     box-shadow: none !important;
     outline: none !important;
     background: transparent !important;
     margin: 0 !important;
-    min-height: 0 !important;      /* Firefox jinak drží podklad na --tab-min-height a přesahoval by kartu */
+    min-height: 0 !important;      /* otherwise Firefox keeps the background at --tab-min-height and it would stick out of the tab */
     height: var(--urlbar-height) !important;
   }
   .tabbrowser-tab:hover:not([selected]) > .tab-stack > .tab-background { background: var(--sf-fill) !important; }
   .tabbrowser-tab[selected] > .tab-stack > .tab-background { background: var(--sf-fill-hover) !important; }
-  /* ikona + název vystředěné dohromady (mřížka obchází pružný růst kontejneru názvu) */
+  /* icon + title centred together (the grid avoids the flexible growth of the title container) */
   .tab-content {
     display: grid !important;
     grid-auto-flow: column !important;
@@ -166,32 +166,32 @@
   }
   .tab-label { font-size: 12px !important; font-weight: 500 !important; }
   .tabbrowser-tab:not([selected]):not(:hover) .tab-close-button { display: none !important; }
-  /* tlačítko zavřít mimo tok, ať zůstane název vystředěný */
+  /* close button out of the flow so the title stays centred */
   .tab-content { position: relative !important; }
   .tab-close-button { position: absolute !important; inset-inline-end: 6px !important; margin: 0 !important; }
 }
 
-/* ---- grafitový režim ----
-   Zapnutí/vypnutí: about:config → boolean "userchrome.graphite" (true = grafit). Přepne se okamžitě, bez restartu.
-   Šedé jsou favicony na kartách (i ve svislých kartách), favicony záložek v liště, ikona vyhledávače v liště adres
-   a ikony v rozbalené nabídce adresy; logo a hledání na úvodní stránce řeší userContent.css.
-   Favicony na kartách a v záložkách jsou jako grafitové ikony v macOS: světlý symbol na tmavé zaoblené dlaždici.
-   Dlaždice je na rodičovském prvku a filtr jen na ikoně (filtr by jinak zesvětlil i dlaždici). */
+/* ---- graphite mode ----
+   On/off: about:config → boolean "userchrome.graphite" (true = graphite). Switches immediately, no restart.
+   Grey are: favicons on tabs (also vertical tabs), bookmark favicons in the toolbar, the search engine icon in the URL bar
+   and the icons in the dropdown; the logo and search on the new tab page are handled by userContent.css.
+   Favicons on tabs and in bookmarks look like graphite icons in macOS: a light symbol on a dark rounded tile.
+   The tile is on the parent element and the filter only on the icon (otherwise the filter would lighten the tile too). */
 @media -moz-pref("userchrome.graphite") {
-  /* ikony v dlaždicích: kontrastní světlý symbol (tmavé ikony se zesvětlí, světlé zůstanou bílé) */
+  /* icons in tiles: a light high-contrast symbol (dark icons get lighter, light ones stay white) */
   .tab-icon-image,
   #PlacesToolbarItems .bookmark-item:not([container]) .toolbarbutton-icon {
     filter: var(--sf-graphite-filter, grayscale(1) contrast(.5) brightness(1.2)) !important;
   }
-  /* ostatní ikony (lišta adres, nabídka): černobílé se sníženým kontrastem, čitelné na světlém i tmavém pozadí */
+  /* other icons (URL bar, menus): black and white with reduced contrast, readable on light and dark backgrounds */
   #urlbar .searchmode-switcher,
   #urlbar .searchbar-engine-one-off-item,
   .urlbarView-favicon {
     filter: grayscale(1) contrast(.55) !important;
   }
 
-  /* dlaždice: tmavý zaoblený čtverec s jemným světlým obrysem (jako ikony v Docku). Vypnutí dlaždic: smazat tento blok.
-     Dlaždice 22 × 22 px = ikona 14 px + 4 px kolem; ikona má zaoblené rohy, aby čtvercové favicony nevypadaly jako pevné čtverce. */
+  /* tiles: a dark rounded square with a thin light outline (like icons in the Dock). To turn tiles off: delete this block.
+     A 22 × 22 px tile = 14 px icon + 4 px around; the icon has rounded corners so square favicons do not look like solid squares. */
   .tabbrowser-tab:not([pinned]) .tab-icon-stack:has(> .tab-icon-image[src]),
   #PlacesToolbarItems > .bookmark-item:not([container]) {
     box-sizing: content-box !important;
@@ -225,14 +225,14 @@
 }
 
 /* BEGIN bookmark-icons */
-/* vygenerováno nástrojem tools/foxsync.py z chrome/icons/icons.json – nepřepisovat ručně */
+/* generated by tools/foxsync.py from chrome/icons/icons.json - do not edit by hand */
 /* END bookmark-icons */
 
 /* BEGIN dark-icons */
-/* vygenerováno nástrojem tools/foxsync.py – nepřepisovat ručně */
+/* generated by tools/foxsync.py - do not edit by hand */
 /* END dark-icons */
 
-/* BEGIN graphite-fill – ikony bez vlastních barev (globus, SVG) přebírají barvu z lišty; ve světlém režimu by byly tmavé na tmavé dlaždici */
+/* BEGIN graphite-fill – icons without colours of their own (globe, SVG) take the colour of the toolbar; in light mode they would be dark on a dark tile */
 @media -moz-pref("userchrome.graphite") {
   .tabbrowser-tab:not([pinned]) .tab-icon-image,
   #PlacesToolbarItems > .bookmark-item:not([container]) .toolbarbutton-icon {
@@ -243,8 +243,8 @@
 }
 /* END graphite-fill */
 
-/* BEGIN favorites-bar – při zapnutém "userchrome.favorites" se na úvodní stránce z lišty záložek schovají odkazy (místo nich jsou dlaždice) a zůstanou jen složky.
-   Lišta se nesmí schovat celá (display:none): Firefox by ji nesestavil a po přepnutí na jinou stránku by zůstala prázdná. */
+/* BEGIN favorites-bar – with "userchrome.favorites" on, the links of the bookmarks toolbar are hidden on the new tab page (tiles take their place) and only folders remain.
+   The toolbar must not be hidden entirely (display:none): Firefox would not build it and it would stay empty after switching to another page. */
 @media -moz-pref("userchrome.favorites") {
   :root:has(.tabbrowser-tab[selected]:is([label="New Tab"], [label="Firefox Home"])) #PlacesToolbarItems > .bookmark-item:not([container]) {
     display: none !important;
@@ -252,8 +252,8 @@
 }
 /* END favorites-bar */
 
-/* BEGIN favorites-folders – složky jsou v záložkách pojmenované celým názvem; v liště se ukazuje jen první písmeno.
-   Výjimka: na úvodní stránce při zapnutých oblíbených ("userchrome.favorites") je celý název. */
+/* BEGIN favorites-folders – folders are named in full in the bookmarks; the toolbar shows only the first letter.
+   Exception: on the new tab page with favorites on ("userchrome.favorites") the full name is shown. */
 #PlacesToolbarItems > .bookmark-item[container] > .toolbarbutton-text {
   font-size: 0 !important;
 }
@@ -267,8 +267,8 @@
 }
 /* END favorites-folders */
 
-/* BEGIN bookmarks-bottom – about:config → boolean "userchrome.bookmarks-bottom": lišta záložek se přesune na dno okna (jako ve Finderu/Safari ve spodní liště).
-   Lišta je přilepená ke spodku okna a obsah stránky má o její výšku větší spodní okraj, takže ji nic nepřekrývá. */
+/* BEGIN bookmarks-bottom – about:config → boolean "userchrome.bookmarks-bottom": the bookmarks toolbar moves to the bottom of the window.
+   The toolbar is stuck to the bottom of the window and the page content has a bottom margin of its height, so nothing is covered. */
 @media -moz-pref("userchrome.bookmarks-bottom") {
   #PersonalToolbar {
     position: fixed !important;
@@ -276,7 +276,7 @@
     bottom: 0 !important;
     z-index: 5 !important;
     box-sizing: border-box !important;
-    height: calc(var(--urlbar-height) + 8px) !important;   /* stejně vysoká jako řádek karet */
+    height: calc(var(--urlbar-height) + 8px) !important;   /* as tall as the tab row */
     min-height: 0 !important;
     padding-block: 0 !important;
     align-items: center !important;
@@ -284,7 +284,7 @@
     border-top: 1px solid var(--sf-line) !important;
   }
   #browser { margin-bottom: calc(var(--urlbar-height) + 8px) !important; }
-  /* na úvodní stránce má lišta stejné rozostřené pozadí jako horní lišty */
+  /* on the new tab page the toolbar has the same blurred background as the top toolbars */
   :root:has(.tabbrowser-tab[selected]:is([label="New Tab"], [label="Firefox Home"])) #PersonalToolbar {
     background-image: linear-gradient(var(--sf-tint-color, transparent), var(--sf-tint-color, transparent)), url("window-blur.jpg") !important;
     background-position: 0 0, 0 0 !important;

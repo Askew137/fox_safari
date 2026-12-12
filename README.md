@@ -10,6 +10,15 @@ A Safari-like look for **Firefox on macOS**, done with plain `userChrome.css` / 
 - optional **bookmarks bar at the bottom** of the window
 - optional high-resolution icons for your bookmarks (downloaded from the sites themselves)
 
+![Colour mode with favorites on the new tab page](docs/favorites-colour.jpg)
+*Favorites on the new tab page, colour mode.*
+
+![Graphite mode with favorites](docs/favorites-graphite.jpg)
+*The same page in graphite mode: monochrome icons on dark tiles.*
+
+![Simple mode with the bookmarks bar at the bottom](docs/simple-bottom-bar.jpg)
+*Without favorites: centered logo and the bookmarks bar at the bottom of the window.*
+
 Tested with Firefox 162 on macOS. Firefox's internal CSS changes between versions, so a future release may need small selector fixes.
 
 ## Install
@@ -62,7 +71,6 @@ Two launchd agents (`local.foxsafari.blur`, `local.foxsafari.sync`) run only whe
 - Hi-res icons come from each site's `apple-touch-icon` / SVG; sites that block scripts or have none keep Firefox's normal favicon. The tool contacts only your bookmarked sites (nothing is sent anywhere else). Drop your own icon in `chrome/icons/` and add it to `icons/icons.json` (`{"host": {"file": "x.png", "title": "...", "dark": false}}`), then run `tools/foxsync.py`.
 - In full screen, macOS shows its own title bar strip when the pointer reaches the top; that is the system, not Firefox, and no CSS can change it. *System Settings → Control Center → Automatically hide and show the menu bar → Never* helps.
 - The new tab is recognised by its localized tab title. If your language is not detected, pass `--newtab-label "Your title"`.
-- Comments in the CSS are in Czech.
 
 ### Layout of the repository
 
@@ -73,12 +81,13 @@ chrome/userContent.css      new tab page theme
 tools/foxsync.py            favorites + icon sync (reads a copy of places.sqlite, never writes to it)
 tools/make-window-blur.sh   builds window-blur.jpg from your wallpaper  (+ blur.swift)
 tools/ff-run.swift          launcher for the background agents
+docs/                       screenshots
 AGENTS.md                   instructions for an AI coding assistant
 ```
 
 ## Česky (stručně)
 
-Vzhled Firefoxu pro macOS podobný Safari. Instalace: `git clone`, `cd fox_safari`, `./install.sh` (nebo s `--graphite on --favorites on --icons --agents`), pak Firefox úplně ukončit (⌘Q) a spustit znovu. Odinstalace `./install.sh --uninstall`. Podrobnosti výše; komentáře v CSS jsou česky.
+Vzhled Firefoxu pro macOS podobný Safari. Instalace: `git clone`, `cd fox_safari`, `./install.sh` (nebo s `--graphite on --favorites on --icons --agents`), pak Firefox úplně ukončit (⌘Q) a spustit znovu. Odinstalace `./install.sh --uninstall`. Podrobnosti výše.
 
 ## License
 

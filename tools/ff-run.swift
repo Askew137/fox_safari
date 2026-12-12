@@ -1,6 +1,6 @@
-// ff-run <program> [argumenty…]: spustí program jako potomka a počká na něj.
-// Důvod: launchd agent smí do složky Application Support/Firefox (chráněné macOS) jen přes proces, kterému je v Nastavení
-// systému → Soukromí a zabezpečení → Plný přístup k disku dovoleno; potomci tohoto procesu to dědí. Skripty tak běží beze změny.
+// ff-run <program> [args...]: starts the program as a child process and waits for it.
+// Why: a launchd agent may enter the Firefox profile folder (protected by macOS) only through a process that is allowed in
+// System Settings > Privacy & Security > Full Disk Access; children of that process inherit the permission. Scripts run unchanged.
 import Foundation
 let args = Array(CommandLine.arguments.dropFirst())
 guard let prog = args.first else { FileHandle.standardError.write("usage: ff-run <program> [args...]\n".data(using: .utf8)!); exit(64) }
