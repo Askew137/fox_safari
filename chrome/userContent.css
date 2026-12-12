@@ -1,0 +1,68 @@
+/* Grafitový režim pro stránky Firefoxu: logo, nápis a ikona vyhledávače na úvodní stránce.
+   Zapíná se stejným nastavením jako v userChrome.css: about:config → boolean "userchrome.graphite". */
+@-moz-document url("about:newtab"), url("about:home") {
+  @media -moz-pref("userchrome.graphite") {
+    .logo-and-wordmark .logo,
+    .logo-and-wordmark .wordmark,
+    content-search-handoff-ui {
+      filter: grayscale(1) !important;
+    }
+    /* tlačítko „Přizpůsobit“ vpravo dole: fialová → šedá (ve Firefoxu s novou úvodkou je to moz-button, ve staré button.personalize-button) */
+    .personalize-button,
+    moz-button.open-customization-button {
+      filter: grayscale(1) brightness(.9) !important;
+    }
+  }
+}
+
+/* Oblíbené na úvodní stránce: dlaždice zkratek se ukážou jen při zapnutém about:config → boolean "userchrome.favorites"
+   (zkratky z lišty záložek a ikony pro ně generuje make-favorites.py, viz blok favorites-icons níže). */
+@-moz-document url("about:newtab"), url("about:home") {
+  /* logo (a název) Firefoxu úplně uprostřed stránky; při zapnutých oblíbených se níže schová */
+  .logo-and-wordmark {
+    position: fixed !important;
+    inset: 0 0 12vh 0 !important;   /* spodní okraj 12 % výšky = střed loga o 6 % výš, aby vypadal uprostřed celého okna, ne jen pod horními lištami; ladí se číslem */
+    width: auto !important; /* Firefox pro široká okna dává width: max-content a krabice by se přilepila vlevo */
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: none !important;
+  }
+  /* lišta záložek dole: nahoře jsou jen dva řádky, takže logo už posouvat nahoru netřeba */
+  @media -moz-pref("userchrome.bookmarks-bottom") {
+    .logo-and-wordmark { inset: 0 !important; }
+  }
+  .top-sites-list-wrapper { display: none !important; }
+  @media -moz-pref("userchrome.favorites") {
+    .top-sites-list-wrapper { display: block !important; }
+    /* bez loga a názvu Firefoxu */
+    .logo-and-wordmark-wrapper, .logo-and-wordmark { display: none !important; }
+    /* dlaždice se zalamují na střed, takže poslední řádek není zarovnaný doleva s „dírami“; šířka nejvýš 12 dlaždic */
+    .top-sites-list {
+      display: flex !important;
+      flex-wrap: wrap;
+      justify-content: center;
+      column-gap: var(--space-medium);
+      row-gap: var(--space-large);
+      max-width: var(--col-span-12, none);
+      margin-inline: auto !important;
+    }
+  }
+  /* nepřipnuté dlaždice (Firefox jimi doplňuje volná místa nejnavštěvovanějšími weby) se nezobrazují; připnutá má uvnitř .icon-pin-small */
+  .top-site-outer:not(:has(.icon-pin-small)):not(.add-button-tile) { display: none !important; }
+  .top-site-outer .tile .icon-wrapper { width: 48px !important; height: 48px !important; border-radius: 12px !important; }
+  @media -moz-pref("userchrome.graphite") {
+    .top-site-outer .tile {
+      background: linear-gradient(155deg, rgba(74, 74, 82, .9), rgba(12, 12, 16, .9)) !important;
+      border: 0 !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .17), inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 12px rgba(0, 0, 0, .25) !important;
+    }
+    .top-site-outer .tile .icon-wrapper { filter: grayscale(1) contrast(.5) brightness(1.2); }
+    .top-site-outer .tile .icon-wrapper.letter-fallback { background: #4c4c56 !important; color: #e6e6ea; }
+  }
+}
+
+/* BEGIN favorites-icons */
+/* vygenerováno nástrojem tools/foxsync.py – nepřepisovat ručně */
+/* END favorites-icons */
