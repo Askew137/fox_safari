@@ -129,46 +129,48 @@
   #TabsToolbar { padding: 0 8px !important; min-height: calc(var(--urlbar-height) + 8px) !important; }   /* tab + 3 px above + 5 px below (5 px = gap under the URL bar) */
   :root { --tab-min-height: var(--urlbar-height); }
   /* a tab is always as tall as the URL bar (--urlbar-height, 28–32 px depending on the window size in Firefox); height and margins are set on the tab itself */
-  #tabbrowser-tabs, #tabbrowser-arrowscrollbox { min-height: 0 !important; height: calc(var(--urlbar-height) + 8px) !important; }
-  .tabbrowser-tab { min-height: 0 !important; height: var(--urlbar-height) !important; margin-block: 3px 5px !important; }
-  .tabbrowser-tab > .tab-stack { min-height: 0 !important; height: 100% !important; margin: 0 !important; }
   .titlebar-spacer, #customizableui-special-spring3 { display: none !important; }   /* gaps before/after the tabs */
-  #tabbrowser-tabs { flex: 1 1 0 !important; }
-  /* Closing a tab: Firefox waits for the max-width transition (a tab without [fadein] shrinks to 0.1px). Hence rules only for [fadein]
-     and max-width as a concrete length (from none the transition never starts and the tab closes only after 3 s). */
-  .tabbrowser-tab[fadein]:not([pinned]) {
-    flex: 1 1 0 !important;
-    max-width: 100vw !important;
-    min-width: 56px !important;
+  #tabbrowser-tabs[orient="horizontal"] {
+    &, #tabbrowser-arrowscrollbox { min-height: 0 !important; height: calc(var(--urlbar-height) + 8px) !important; }
+    .tabbrowser-tab { min-height: 0 !important; height: var(--urlbar-height) !important; margin-block: 3px 5px !important; }
+    .tabbrowser-tab > .tab-stack { min-height: 0 !important; height: 100% !important; margin: 0 !important; }
+    & { flex: 1 1 0 !important; }
+    /* Closing a tab: Firefox waits for the max-width transition (a tab without [fadein] shrinks to 0.1px). Hence rules only for [fadein]
+       and max-width as a concrete length (from none the transition never starts and the tab closes only after 3 s). */
+    .tabbrowser-tab[fadein]:not([pinned]) {
+      flex: 1 1 0 !important;
+      max-width: 100vw !important;
+      min-width: 56px !important;
+    }
+    .tabbrowser-tab::before, .tabbrowser-tab::after,
+    .tabbrowser-tab > .tab-stack > .tab-background::before,
+    .tabbrowser-tab > .tab-stack > .tab-background::after { display: none !important; }
+    .tab-background {
+      border-radius: 999px !important;   /* always a full pill, whatever the tab height */
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      background: transparent !important;
+      margin: 0 !important;
+      min-height: 0 !important;      /* otherwise Firefox keeps the background at --tab-min-height and it would stick out of the tab */
+      height: var(--urlbar-height) !important;
+    }
+    .tabbrowser-tab:hover:not([selected]) > .tab-stack > .tab-background { background: var(--sf-fill) !important; }
+    .tabbrowser-tab[selected] > .tab-stack > .tab-background { background: var(--sf-fill-hover) !important; }
+    /* icon + title centred together (the grid avoids the flexible growth of the title container) */
+    .tab-content {
+      display: grid !important;
+      grid-auto-flow: column !important;
+      grid-template-columns: auto minmax(0, max-content) !important;
+      justify-content: center !important;
+      align-items: center !important;
+    }
+    .tab-label { font-size: 12px !important; font-weight: 500 !important; }
+    .tabbrowser-tab:not([selected]):not(:hover) .tab-close-button { display: none !important; }
+    /* close button out of the flow so the title stays centred */
+    .tab-content { position: relative !important; }
+    .tab-close-button { position: absolute !important; inset-inline-end: 6px !important; margin: 0 !important; }
   }
-  .tabbrowser-tab::before, .tabbrowser-tab::after,
-  .tabbrowser-tab > .tab-stack > .tab-background::before,
-  .tabbrowser-tab > .tab-stack > .tab-background::after { display: none !important; }
-  .tab-background {
-    border-radius: 999px !important;   /* always a full pill, whatever the tab height */
-    border: none !important;
-    box-shadow: none !important;
-    outline: none !important;
-    background: transparent !important;
-    margin: 0 !important;
-    min-height: 0 !important;      /* otherwise Firefox keeps the background at --tab-min-height and it would stick out of the tab */
-    height: var(--urlbar-height) !important;
-  }
-  .tabbrowser-tab:hover:not([selected]) > .tab-stack > .tab-background { background: var(--sf-fill) !important; }
-  .tabbrowser-tab[selected] > .tab-stack > .tab-background { background: var(--sf-fill-hover) !important; }
-  /* icon + title centred together (the grid avoids the flexible growth of the title container) */
-  .tab-content {
-    display: grid !important;
-    grid-auto-flow: column !important;
-    grid-template-columns: auto minmax(0, max-content) !important;
-    justify-content: center !important;
-    align-items: center !important;
-  }
-  .tab-label { font-size: 12px !important; font-weight: 500 !important; }
-  .tabbrowser-tab:not([selected]):not(:hover) .tab-close-button { display: none !important; }
-  /* close button out of the flow so the title stays centred */
-  .tab-content { position: relative !important; }
-  .tab-close-button { position: absolute !important; inset-inline-end: 6px !important; margin: 0 !important; }
 }
 
 /* ---- graphite mode ----
